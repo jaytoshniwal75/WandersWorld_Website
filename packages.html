@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tour Packages – WanderWorld Travels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Special Offers Banner */
+    .offer-banner {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: white; text-align: center;
+      padding: 1.5rem; border-radius: var(--radius-lg);
+      margin-bottom: 3rem; position: relative; overflow: hidden;
+    }
+    .offer-banner::before { content: '🎉'; position: absolute; font-size: 8rem; opacity: .08; top: -1rem; right: 2rem; }
+    .offer-banner h3 { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: .5rem; }
+    .offer-banner p { opacity: .85; font-size: .9rem; }
+    .offer-code {
+      display: inline-block; background: rgba(255,255,255,.2);
+      border: 2px dashed rgba(255,255,255,.5);
+      padding: .4rem 1.2rem; border-radius: 8px;
+      font-weight: 800; letter-spacing: 2px; margin-top: .75rem; font-size: 1.1rem;
+    }
+    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap: 2rem; }
+  </style>
+</head>
+<body>
+  <div class="page-hero">
+    <div class="page-hero-content">
+      <h1>Tour <span>Packages</span></h1>
+      <p>Domestic & international packages crafted for every kind of traveler and every budget.</p>
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Packages</span></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <!-- Offer Banner -->
+      <div class="offer-banner reveal">
+        <h3>🔥 Summer Sale — Up to 30% Off!</h3>
+        <p>Limited-time offer on select international packages. Book before June 30 and save big!</p>
+        <div class="offer-code">WANDER30</div>
+      </div>
+
+      <div class="filter-tabs" style="justify-content:center;margin-bottom:2.5rem">
+        <button class="filter-tab active" data-filter="all">All Packages</button>
+        <button class="filter-tab" data-filter="domestic">🇮🇳 Domestic</button>
+        <button class="filter-tab" data-filter="international">✈️ International</button>
+        <button class="filter-tab" data-filter="luxury">💎 Luxury</button>
+        <button class="filter-tab" data-filter="adventure">🧗 Adventure</button>
+      </div>
+
+      <div class="pkg-grid" id="pkg-main-grid"></div>
+    </div>
+  </section>
+
+  <!-- Extra packages section -->
+  <section class="section" style="background:var(--white);padding-top:0">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-tag">🌟 Special</div>
+        <h2 class="section-title">Honeymoon <span>Packages</span></h2>
+        <p class="section-subtitle">Romantic getaways designed for couples — exclusive, intimate, and unforgettable.</p>
+      </div>
+      <div class="grid-3">
+        <div class="dest-card reveal" style="height:300px">
+          <img src="https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=600&auto=format&fit=crop" alt="Maldives Honeymoon" loading="lazy" />
+          <div class="dest-card-overlay">
+            <div class="dest-card-tag">Honeymoon</div>
+            <h3>Maldives Romance</h3>
+            <div class="dest-card-meta"><span class="price">From ₹1,85,000</span><span class="rating"><span class="star">★</span>5.0</span></div>
+          </div>
+        </div>
+        <div class="dest-card reveal" style="height:300px">
+          <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&auto=format&fit=crop" alt="Switzerland Honeymoon" loading="lazy" />
+          <div class="dest-card-overlay">
+            <div class="dest-card-tag">Honeymoon</div>
+            <h3>Swiss Escape</h3>
+            <div class="dest-card-meta"><span class="price">From ₹1,20,000</span><span class="rating"><span class="star">★</span>4.9</span></div>
+          </div>
+        </div>
+        <div class="dest-card reveal" style="height:300px">
+          <img src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&auto=format&fit=crop" alt="Santorini Honeymoon" loading="lazy" />
+          <div class="dest-card-overlay">
+            <div class="dest-card-tag">Honeymoon</div>
+            <h3>Santorini Bliss</h3>
+            <div class="dest-card-meta"><span class="price">From ₹1,10,000</span><span class="rating"><span class="star">★</span>4.8</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-2">
+        <a href="booking.html" class="btn-primary">Book a Honeymoon Package →</a>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function renderPkgs(filter) {
+      const grid = document.getElementById('pkg-main-grid');
+      let data = WW_DATA.packages;
+      if (filter === 'luxury') data = data.filter(p => p.badge === 'Luxury');
+      else if (filter === 'adventure') data = data.filter(p => p.badge === 'Adventure');
+      else if (filter !== 'all') data = data.filter(p => p.type === filter);
+      grid.innerHTML = data.map(p => `
+        <div class="pkg-card reveal">
+          <div class="pkg-card-img">
+            <img src="${p.img}" alt="${p.name}" loading="lazy" />
+            <div class="pkg-badge">${p.badge}</div>
+            ${p.discount ? `<div class="pkg-badge discount" style="top:auto;bottom:1rem">${p.discount}</div>` : ''}
+          </div>
+          <div class="pkg-card-body">
+            <h3>${p.name}</h3>
+            <div class="pkg-card-meta"><span>🕐 ${p.duration}</span><span>🗺️ ${p.type}</span></div>
+            <div class="pkg-card-facilities">${p.facilities.map(f => `<span class="facility-tag">✓ ${f}</span>`).join('')}</div>
+            <div class="pkg-card-footer">
+              <div>
+                <div class="pkg-price">${p.price} <span>per person</span></div>
+                ${p.originalPrice ? `<div style="font-size:.78rem;color:var(--gray);text-decoration:line-through">${p.originalPrice}</div>` : ''}
+              </div>
+              <div style="text-align:right">
+                <div class="pkg-rating"><span class="star">★</span>${p.rating} (${p.reviews})</div>
+                <a href="booking.html" class="btn-sky" style="margin-top:.5rem;display:inline-flex;padding:.5rem 1.1rem;font-size:.8rem">Book Now</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      grid.querySelectorAll('.reveal').forEach(el => setTimeout(() => el.classList.add('visible'), 50));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        renderPkgs('all');
+        document.querySelectorAll('.filter-tab[data-filter]').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.filter-tab[data-filter]').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            renderPkgs(tab.dataset.filter);
+          });
+        });
+      }, 50);
+    });
+  </script>
+</body>
+</html>

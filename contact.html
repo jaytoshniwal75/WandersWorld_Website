@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us – WanderWorld Travels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .contact-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 4rem; align-items: start; }
+    .contact-info-card { background: var(--navy); color: var(--white); border-radius: var(--radius-lg); padding: 2.5rem; }
+    .contact-info-card h3 { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .contact-info-card > p { color: rgba(255,255,255,.6); margin-bottom: 2rem; font-size:.9rem; line-height:1.7; }
+    .info-item { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.5rem; }
+    .info-icon { width: 46px; height: 46px; background: rgba(255,255,255,0.08); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+    .info-item h4 { font-size: 0.85rem; color: rgba(255,255,255,.5); margin-bottom: 0.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .info-item p { font-size: 0.9rem; color: var(--white); line-height: 1.5; }
+    .info-item a { color: var(--sky); }
+
+    .contact-form-card { background: var(--white); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-card); }
+    .contact-form-card h3 { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text-dark); }
+    .contact-form-card > p { color: var(--text-mid); margin-bottom: 2rem; font-size: .9rem; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* Hours */
+    .hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem; }
+    .hour-row { font-size: 0.82rem; display: flex; justify-content: space-between; color: rgba(255,255,255,.7); }
+    .hour-row .open { color: #22c55e; font-weight: 600; }
+
+    /* Map */
+    .map-section { background: var(--off-white); padding: 4rem 2rem; }
+    .map-wrap { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); height: 400px; }
+    .map-wrap iframe { width: 100%; height: 100%; border: none; }
+    .map-overlay-info { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 1rem; margin-top: 2rem; }
+    .map-info-card { background: var(--white); border-radius: var(--radius-md); padding: 1.25rem; box-shadow: var(--shadow-card); display: flex; gap: 0.75rem; align-items: center; }
+    .map-info-card .icon { font-size: 1.5rem; }
+    .map-info-card h4 { font-size: 0.85rem; font-weight: 700; color: var(--text-dark); }
+    .map-info-card p { font-size: 0.78rem; color: var(--text-mid); }
+
+    /* FAQ */
+    .faq-container { max-width: 780px; margin: 0 auto; }
+    .faq-item { background: var(--white); border-radius: var(--radius-md); margin-bottom: 1rem; overflow: hidden; box-shadow: var(--shadow-card); }
+    .faq-question {
+      padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; gap: 1rem;
+      font-weight: 600; color: var(--text-dark); font-size: 0.95rem;
+      transition: var(--transition);
+    }
+    .faq-question:hover { color: var(--orange); }
+    .faq-icon { font-size: 1.1rem; color: var(--orange); transition: transform 0.35s; flex-shrink: 0; }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+    .faq-answer-inner { padding: 0 1.5rem 1.25rem; color: var(--text-mid); font-size: 0.875rem; line-height: 1.8; }
+
+    /* Currency Converter */
+    .converter-card { background: var(--navy); border-radius: var(--radius-lg); padding: 2rem; color: var(--white); }
+    .converter-card h3 { font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 1.5rem; }
+    .converter-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: end; }
+    .converter-grid select, .converter-grid input { width: 100%; padding: .7rem 1rem; background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.15); border-radius: var(--radius-sm); color: var(--white); font-size: .9rem; outline: none; }
+    .converter-grid select option { background: var(--navy); }
+    .converter-arrow { color: var(--sky); font-size: 1.5rem; text-align: center; padding-bottom: .75rem; }
+    .conversion-result-wrap { background: rgba(255,255,255,.06); border-radius: var(--radius-md); padding: 1rem; text-align: center; margin-top: 1rem; }
+    .conversion-result { font-size: 2rem; font-weight: 800; color: var(--orange); }
+    .conversion-result-label { font-size: .8rem; color: rgba(255,255,255,.5); margin-top: .25rem; }
+
+    @media (max-width: 768px) {
+      .contact-layout { grid-template-columns: 1fr; }
+      .form-row-2 { grid-template-columns: 1fr; }
+      .converter-grid { grid-template-columns: 1fr; }
+      .converter-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-hero">
+    <div class="page-hero-content">
+      <h1>Contact <span>Us</span></h1>
+      <p>Have a question or ready to plan your dream trip? Our travel experts are here to help.</p>
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Contact</span></div>
+    </div>
+  </div>
+
+  <!-- Contact Section -->
+  <section class="section">
+    <div class="container">
+      <div class="contact-layout">
+        <!-- Info -->
+        <div>
+          <div class="contact-info-card reveal-left" style="margin-bottom:2rem">
+            <h3>Get in Touch</h3>
+            <p>We're here to make your travel dreams come true. Reach out via any channel below and our team will respond promptly.</p>
+            <div class="info-item">
+              <div class="info-icon">📍</div>
+              <div><h4>Our Office</h4><p>123 Travel Street, Nariman Point<br>Mumbai, Maharashtra 400021</p></div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">📞</div>
+              <div><h4>Phone</h4><p><a href="tel:+919876543210">+91 98765 43210</a><br><a href="tel:+911800123456">1800-123-456 (Toll Free)</a></p></div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">✉️</div>
+              <div><h4>Email</h4><p><a href="mailto:hello@wanderworld.com">hello@wanderworld.com</a><br><a href="mailto:support@wanderworld.com">support@wanderworld.com</a></p></div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">🕐</div>
+              <div>
+                <h4>Business Hours</h4>
+                <div class="hours-grid">
+                  <div class="hour-row"><span>Mon – Fri</span><span class="open">9am – 7pm</span></div>
+                  <div class="hour-row"><span>Saturday</span><span class="open">10am – 5pm</span></div>
+                  <div class="hour-row"><span>Sunday</span><span style="color:#ef4444">Closed</span></div>
+                  <div class="hour-row"><span>Holidays</span><span>By Appt.</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Currency Converter -->
+          <div class="converter-card reveal-left currency-converter">
+            <h3>💱 Currency Converter</h3>
+            <div class="converter-grid">
+              <div>
+                <label style="font-size:.78rem;color:rgba(255,255,255,.5);display:block;margin-bottom:.4rem">AMOUNT</label>
+                <input type="number" class="amount-input" value="1000" placeholder="Amount" />
+              </div>
+              <div class="converter-arrow">⇄</div>
+              <div>
+                <label style="font-size:.78rem;color:rgba(255,255,255,.5);display:block;margin-bottom:.4rem">TO CURRENCY</label>
+                <select class="to-currency">
+                  <option value="USD">🇺🇸 USD</option>
+                  <option value="EUR">🇪🇺 EUR</option>
+                  <option value="GBP">🇬🇧 GBP</option>
+                  <option value="AED">🇦🇪 AED</option>
+                  <option value="JPY">🇯🇵 JPY</option>
+                  <option value="AUD">🇦🇺 AUD</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:.75rem">
+              <label style="font-size:.78rem;color:rgba(255,255,255,.5);display:block;margin-bottom:.4rem">FROM CURRENCY</label>
+              <select class="from-currency" style="width:100%;padding:.7rem 1rem;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:var(--radius-sm);color:var(--white);font-size:.9rem;outline:none">
+                <option value="INR" selected>🇮🇳 INR – Indian Rupee</option>
+                <option value="USD">🇺🇸 USD – US Dollar</option>
+                <option value="EUR">🇪🇺 EUR – Euro</option>
+                <option value="GBP">🇬🇧 GBP – British Pound</option>
+              </select>
+            </div>
+            <div class="conversion-result-wrap">
+              <div class="conversion-result">12.00 USD</div>
+              <div class="conversion-result-label">Based on approximate live rates</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <div class="contact-form-card reveal-right">
+          <h3>Send Us a Message</h3>
+          <p>Fill out the form and we'll get back to you within 2 business hours.</p>
+          <form id="contact-form" novalidate>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" class="form-control" id="c-name" placeholder="Your name" />
+                <div class="form-error" id="c-name-err"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address *</label>
+                <input type="email" class="form-control" id="c-email" placeholder="your@email.com" />
+                <div class="form-error" id="c-email-err"></div>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" placeholder="+91 98765 43210" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Subject *</label>
+                <select class="form-control" id="c-subject">
+                  <option value="">Select subject...</option>
+                  <option>Package Inquiry</option>
+                  <option>Booking Assistance</option>
+                  <option>Visa Guidance</option>
+                  <option>Complaint / Feedback</option>
+                  <option>Partnership</option>
+                  <option>Other</option>
+                </select>
+                <div class="form-error" id="c-subject-err"></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Message *</label>
+              <textarea class="form-control" id="c-msg" rows="5" placeholder="Tell us how we can help you..."></textarea>
+              <div class="form-error" id="c-msg-err"></div>
+            </div>
+            <div style="display:flex;gap:.75rem;align-items:center;margin-bottom:1rem">
+              <input type="checkbox" id="c-terms" style="width:16px;height:16px;accent-color:var(--orange)" />
+              <label for="c-terms" style="font-size:.85rem;color:var(--text-mid)">I consent to WanderWorld storing my data for inquiry purposes.</label>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;padding:1rem">📨 Send Message</button>
+          </form>
+          <div id="contact-success" style="display:none;text-align:center;padding:2rem;background:rgba(34,197,94,.08);border-radius:var(--radius-md);border:1px solid rgba(34,197,94,.25);margin-top:1rem">
+            <div style="font-size:3rem;margin-bottom:.75rem">✅</div>
+            <h4 style="color:#16a34a;margin-bottom:.5rem">Message Sent!</h4>
+            <p style="color:var(--text-mid);font-size:.875rem">Thank you! We'll get back to you within 2 business hours.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Map -->
+  <section class="map-section">
+    <div class="container">
+      <div class="section-header center" style="margin-bottom:2rem">
+        <div class="section-tag">📍 Location</div>
+        <h2 class="section-title">Find <span>Our Office</span></h2>
+      </div>
+      <div class="map-wrap">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3774.0!2d72.8232!3d18.9226!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7d1e66f8f4c71%3A0x0!2sNariman+Point%2C+Mumbai!5e0!3m2!1sen!2sin!4v1234567890"
+          allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="WanderWorld Office Location">
+        </iframe>
+      </div>
+      <div class="map-overlay-info">
+        <div class="map-info-card"><div class="icon">🚇</div><div><h4>By Metro</h4><p>Churchgate Station – 5 min walk</p></div></div>
+        <div class="map-info-card"><div class="icon">🚌</div><div><h4>By Bus</h4><p>BEST Routes 1, 3, 21 – Nariman Point</p></div></div>
+        <div class="map-info-card"><div class="icon">🚗</div><div><h4>By Car</h4><p>Parking available at Marine Lines</p></div></div>
+        <div class="map-info-card"><div class="icon">✈️</div><div><h4>From Airport</h4><p>45 min from CSIA via Western Expressway</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background:var(--off-white)">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-tag">❓ FAQ</div>
+        <h2 class="section-title">Frequently Asked <span>Questions</span></h2>
+        <p class="section-subtitle">Quick answers to the questions we hear most often.</p>
+      </div>
+      <div class="faq-container" id="faq-container"></div>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const faqContainer = document.getElementById('faq-container');
+        if (faqContainer) {
+          faqContainer.innerHTML = WW_DATA.faqs.map(f => `
+            <div class="faq-item">
+              <div class="faq-question">
+                <span>${f.q}</span>
+                <span class="faq-icon">+</span>
+              </div>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">${f.a}</div>
+              </div>
+            </div>
+          `).join('');
+          // Re-init accordion
+          faqContainer.querySelectorAll('.faq-item').forEach(item => {
+            item.querySelector('.faq-question').addEventListener('click', () => {
+              const isOpen = item.classList.contains('open');
+              faqContainer.querySelectorAll('.faq-item').forEach(i => {
+                i.classList.remove('open');
+                i.querySelector('.faq-answer').style.maxHeight = '0';
+              });
+              if (!isOpen) {
+                item.classList.add('open');
+                item.querySelector('.faq-answer').style.maxHeight = item.querySelector('.faq-answer').scrollHeight + 'px';
+              }
+            });
+          });
+        }
+      }, 50);
+
+      // Contact form
+      document.getElementById('contact-form').addEventListener('submit', e => {
+        e.preventDefault();
+        let valid = true;
+        const checks = [
+          {id:'c-name', errId:'c-name-err', msg:'Name is required'},
+          {id:'c-email', errId:'c-email-err', msg:'Valid email required', check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)},
+          {id:'c-subject', errId:'c-subject-err', msg:'Please select a subject'},
+          {id:'c-msg', errId:'c-msg-err', msg:'Please enter your message', check: v => v.length >= 10},
+        ];
+        checks.forEach(c => {
+          const el = document.getElementById(c.id);
+          const err = document.getElementById(c.errId);
+          const val = el.value.trim();
+          const ok = c.check ? c.check(val) : !!val;
+          if (!ok) { err.textContent = c.msg; el.classList.add('error'); valid = false; }
+          else { err.textContent = ''; el.classList.remove('error'); }
+        });
+        if (valid) {
+          document.getElementById('contact-form').style.display = 'none';
+          document.getElementById('contact-success').style.display = 'block';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Sign Up – WanderWorld Travels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    .auth-page {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+
+    /* Left Panel */
+    .auth-left {
+      background: var(--navy);
+      position: relative;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 3rem;
+    }
+    .auth-left-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1200&auto=format&fit=crop') center/cover;
+      opacity: 0.25;
+    }
+    .auth-left-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,22,40,0.95) 30%, rgba(10,22,40,0.5));
+    }
+    .auth-left-content { position: relative; z-index: 1; }
+    .auth-left-logo { font-family: var(--font-display); font-size: 1.8rem; color: var(--white); font-weight: 700; margin-bottom: 3rem; display: block; }
+    .auth-left-logo span { color: var(--orange); }
+    .auth-left h2 { font-family: var(--font-display); font-size: 2.2rem; color: var(--white); font-weight: 800; line-height: 1.2; margin-bottom: 1rem; }
+    .auth-left h2 span { color: var(--orange); }
+    .auth-left p { color: rgba(255,255,255,.6); font-size: .95rem; line-height: 1.8; margin-bottom: 2rem; }
+    .auth-perks { display: flex; flex-direction: column; gap: .75rem; }
+    .auth-perk { display: flex; align-items: center; gap: .75rem; color: rgba(255,255,255,.75); font-size: .875rem; }
+    .auth-perk::before { content: '✓'; width: 22px; height: 22px; background: rgba(56,189,248,.2); border: 1px solid rgba(56,189,248,.4); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--sky); font-size: .7rem; font-weight: 800; flex-shrink: 0; }
+
+    /* Right Panel */
+    .auth-right {
+      background: var(--off-white);
+      display: flex; align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .auth-box {
+      width: 100%; max-width: 420px;
+      background: var(--white);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Tabs */
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--off-white);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 2rem;
+    }
+    .auth-tab {
+      padding: .65rem;
+      text-align: center;
+      border-radius: 8px;
+      font-size: .875rem; font-weight: 600;
+      cursor: pointer; transition: var(--transition);
+      color: var(--text-mid);
+    }
+    .auth-tab.active {
+      background: var(--white);
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    }
+
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    .auth-box h3 { font-family: var(--font-display); font-size: 1.5rem; color: var(--text-dark); margin-bottom: .4rem; }
+    .auth-box > p { color: var(--text-mid); font-size: .875rem; margin-bottom: 1.5rem; }
+
+    .social-btns { display: flex; gap: .75rem; margin-bottom: 1.5rem; }
+    .social-btn {
+      flex: 1; padding: .65rem;
+      border: 1.5px solid var(--gray-light);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+      font-size: .825rem; font-weight: 600; color: var(--text-dark);
+      transition: var(--transition); cursor: pointer;
+    }
+    .social-btn:hover { border-color: var(--sky); background: rgba(56,189,248,.05); }
+    .social-btn .s-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .75rem; }
+
+    .divider { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; color: var(--text-mid); font-size: .78rem; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--gray-light); }
+
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 3rem; }
+    .toggle-pw { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: .9rem; color: var(--text-mid); background: none; border: none; }
+
+    .remember-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .remember-row label { display: flex; align-items: center; gap: .5rem; font-size: .83rem; color: var(--text-mid); cursor: pointer; }
+    .remember-row a { font-size: .83rem; color: var(--sky); }
+
+    .auth-footer { text-align: center; margin-top: 1.25rem; font-size: .83rem; color: var(--text-mid); }
+    .auth-footer a { color: var(--orange); font-weight: 600; }
+
+    .strength-bar { height: 4px; background: var(--gray-light); border-radius: 2px; margin-top: .4rem; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 2px; transition: width .3s, background .3s; width: 0; }
+
+    @media (max-width: 768px) {
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-left { min-height: 240px; padding: 2rem; }
+      .auth-left h2 { font-size: 1.5rem; }
+      .auth-perks { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Minimal nav for auth page -->
+  <nav class="navbar scrolled" style="position:relative;background:rgba(10,22,40,.98)">
+    <a href="index.html" class="nav-logo">Wander<span>World</span></a>
+    <div class="nav-actions">
+      <a href="index.html" style="color:rgba(255,255,255,.7);font-size:.875rem">← Back to Home</a>
+    </div>
+  </nav>
+
+  <div class="auth-page">
+    <!-- Left Visual Panel -->
+    <div class="auth-left">
+      <div class="auth-left-bg"></div>
+      <div class="auth-left-overlay"></div>
+      <div class="auth-left-content">
+        <a href="index.html" class="auth-left-logo">Wander<span>World</span></a>
+        <h2>Your Journey Starts <span>Here</span></h2>
+        <p>Join over 50,000 travelers who plan their dream trips with WanderWorld. Exclusive deals, personalized itineraries, and 24/7 support.</p>
+        <div class="auth-perks">
+          <div class="auth-perk">Access to exclusive member-only deals and early bird offers</div>
+          <div class="auth-perk">Save and manage your favorite destinations & wishlists</div>
+          <div class="auth-perk">Track all your bookings and trip history in one place</div>
+          <div class="auth-perk">Priority customer support for registered members</div>
+          <div class="auth-perk">Get personalized destination recommendations</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Auth Panel -->
+    <div class="auth-right">
+      <div class="auth-box">
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <div class="auth-tab active" data-tab="login">Login</div>
+          <div class="auth-tab" data-tab="register">Sign Up</div>
+        </div>
+
+        <!-- Login Panel -->
+        <div class="auth-panel active" id="panel-login">
+          <h3>Welcome Back! 👋</h3>
+          <p>Sign in to your WanderWorld account</p>
+
+          <div class="social-btns">
+            <div class="social-btn" onclick="showToast('Google login coming soon!')">
+              <div class="s-icon" style="background:#fff;border:1px solid #ddd">G</div> Google
+            </div>
+            <div class="social-btn" onclick="showToast('Facebook login coming soon!')">
+              <div class="s-icon" style="background:#1877f2;color:#fff">f</div> Facebook
+            </div>
+          </div>
+          <div class="divider">or continue with email</div>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="l-email" placeholder="your@email.com" />
+              <div class="form-error" id="l-email-err"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <div class="password-wrap">
+                <input type="password" class="form-control" id="l-pw" placeholder="Enter your password" />
+                <button type="button" class="toggle-pw" data-target="l-pw">👁</button>
+              </div>
+              <div class="form-error" id="l-pw-err"></div>
+            </div>
+            <div class="remember-row">
+              <label><input type="checkbox" style="accent-color:var(--orange)"> Remember me</label>
+              <a href="#">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;padding:1rem">Login to Account</button>
+          </form>
+          <div class="auth-footer">Don't have an account? <a href="#" onclick="switchTab('register')">Sign up free</a></div>
+        </div>
+
+        <!-- Register Panel -->
+        <div class="auth-panel" id="panel-register">
+          <h3>Create Account ✈️</h3>
+          <p>Join WanderWorld and start your journey</p>
+
+          <div class="social-btns">
+            <div class="social-btn" onclick="showToast('Google signup coming soon!')">
+              <div class="s-icon" style="background:#fff;border:1px solid #ddd">G</div> Google
+            </div>
+            <div class="social-btn" onclick="showToast('Facebook signup coming soon!')">
+              <div class="s-icon" style="background:#1877f2;color:#fff">f</div> Facebook
+            </div>
+          </div>
+          <div class="divider">or register with email</div>
+
+          <form id="register-form" novalidate>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+              <div class="form-group">
+                <label class="form-label">First Name</label>
+                <input type="text" class="form-control" id="r-fname" placeholder="John" />
+                <div class="form-error" id="r-fname-err"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name</label>
+                <input type="text" class="form-control" id="r-lname" placeholder="Doe" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="r-email" placeholder="your@email.com" />
+              <div class="form-error" id="r-email-err"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <div class="password-wrap">
+                <input type="password" class="form-control" id="r-pw" placeholder="Create strong password" />
+                <button type="button" class="toggle-pw" data-target="r-pw">👁</button>
+              </div>
+              <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+              <div style="font-size:.72rem;color:var(--text-mid);margin-top:.3rem" id="strength-label">Password strength</div>
+              <div class="form-error" id="r-pw-err"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm Password</label>
+              <div class="password-wrap">
+                <input type="password" class="form-control" id="r-cpw" placeholder="Repeat password" />
+                <button type="button" class="toggle-pw" data-target="r-cpw">👁</button>
+              </div>
+              <div class="form-error" id="r-cpw-err"></div>
+            </div>
+            <div style="margin-bottom:1rem;display:flex;gap:.5rem;align-items:flex-start">
+              <input type="checkbox" id="r-terms" style="width:16px;height:16px;accent-color:var(--orange);margin-top:2px" />
+              <label for="r-terms" style="font-size:.82rem;color:var(--text-mid);line-height:1.5">I agree to WanderWorld's <a href="#" style="color:var(--sky)">Terms of Service</a> and <a href="#" style="color:var(--sky)">Privacy Policy</a></label>
+            </div>
+            <div class="form-error" id="r-terms-err"></div>
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;padding:1rem">Create My Account</button>
+          </form>
+          <div class="auth-footer">Already have an account? <a href="#" onclick="switchTab('login')">Login</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      document.querySelectorAll('.auth-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+    }
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+    });
+
+    // Toggle password visibility
+    document.querySelectorAll('.toggle-pw').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.target);
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+      });
+    });
+
+    // Password strength
+    document.getElementById('r-pw').addEventListener('input', e => {
+      const val = e.target.value;
+      const fill = document.getElementById('strength-fill');
+      const label = document.getElementById('strength-label');
+      let strength = 0;
+      if (val.length >= 8) strength++;
+      if (/[A-Z]/.test(val)) strength++;
+      if (/[0-9]/.test(val)) strength++;
+      if (/[^A-Za-z0-9]/.test(val)) strength++;
+      const levels = [{w:'25%',c:'#ef4444',l:'Weak'},{w:'50%',c:'#f97316',l:'Fair'},{w:'75%',c:'#eab308',l:'Good'},{w:'100%',c:'#22c55e',l:'Strong'}];
+      const lvl = levels[Math.max(0, strength - 1)];
+      fill.style.width = val ? lvl.w : '0';
+      fill.style.background = lvl.c;
+      label.textContent = val ? `Strength: ${lvl.l}` : 'Password strength';
+    });
+
+    // Login validation
+    document.getElementById('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+      const email = document.getElementById('l-email');
+      const pw = document.getElementById('l-pw');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+        document.getElementById('l-email-err').textContent = 'Valid email required';
+        email.classList.add('error'); valid = false;
+      } else { document.getElementById('l-email-err').textContent = ''; email.classList.remove('error'); }
+      if (pw.value.length < 6) {
+        document.getElementById('l-pw-err').textContent = 'Password must be at least 6 characters';
+        pw.classList.add('error'); valid = false;
+      } else { document.getElementById('l-pw-err').textContent = ''; pw.classList.remove('error'); }
+      if (valid) { showToast('🎉 Login successful! Redirecting...'); setTimeout(() => window.location = 'index.html', 1500); }
+    });
+
+    // Register validation
+    document.getElementById('register-form').addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+      const fname = document.getElementById('r-fname');
+      const email = document.getElementById('r-email');
+      const pw = document.getElementById('r-pw');
+      const cpw = document.getElementById('r-cpw');
+      const terms = document.getElementById('r-terms');
+
+      if (!fname.value.trim()) { document.getElementById('r-fname-err').textContent = 'First name required'; fname.classList.add('error'); valid = false; }
+      else { document.getElementById('r-fname-err').textContent = ''; fname.classList.remove('error'); }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) { document.getElementById('r-email-err').textContent = 'Valid email required'; email.classList.add('error'); valid = false; }
+      else { document.getElementById('r-email-err').textContent = ''; email.classList.remove('error'); }
+
+      if (pw.value.length < 8) { document.getElementById('r-pw-err').textContent = 'Password must be 8+ characters'; pw.classList.add('error'); valid = false; }
+      else { document.getElementById('r-pw-err').textContent = ''; pw.classList.remove('error'); }
+
+      if (cpw.value !== pw.value) { document.getElementById('r-cpw-err').textContent = 'Passwords do not match'; cpw.classList.add('error'); valid = false; }
+      else { document.getElementById('r-cpw-err').textContent = ''; cpw.classList.remove('error'); }
+
+      if (!terms.checked) { document.getElementById('r-terms-err').textContent = 'Please accept the terms'; valid = false; }
+      else { document.getElementById('r-terms-err').textContent = ''; }
+
+      if (valid) { showToast('🚀 Account created! Welcome to WanderWorld!'); setTimeout(() => window.location = 'index.html', 1800); }
+    });
+  </script>
+</body>
+</html>

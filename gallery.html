@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery – WanderWorld Travels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Masonry Grid */
+    .masonry-grid {
+      columns: 4 280px;
+      column-gap: 1rem;
+    }
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1rem;
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .masonry-item img {
+      width: 100%;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .masonry-item:hover img { transform: scale(1.06); }
+    .masonry-item-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,22,40,0.85), transparent 50%);
+      opacity: 0;
+      transition: opacity 0.35s;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.25rem;
+    }
+    .masonry-item:hover .masonry-item-overlay { opacity: 1; }
+    .masonry-item-overlay h4 { color: var(--white); font-size: 0.95rem; font-weight: 700; }
+    .masonry-item-overlay p { color: rgba(255,255,255,0.7); font-size: 0.78rem; margin-top: 0.2rem; }
+    .masonry-item .zoom-icon {
+      position: absolute; top: 1rem; right: 1rem;
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--white); font-size: 1rem;
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .masonry-item:hover .zoom-icon { opacity: 1; }
+
+    /* Tall items for masonry variety */
+    .masonry-item.tall img { height: 420px; object-fit: cover; }
+    .masonry-item.normal img { height: 260px; object-fit: cover; }
+    .masonry-item.short img { height: 200px; object-fit: cover; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0;
+      background: rgba(5,10,20,0.96);
+      z-index: 3000;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden;
+      transition: all 0.3s;
+    }
+    .lightbox.open { opacity: 1; visibility: visible; }
+    .lightbox-img-wrap {
+      position: relative;
+      max-width: 90vw; max-height: 85vh;
+    }
+    .lightbox-img-wrap img {
+      max-width: 90vw; max-height: 80vh;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+      object-fit: contain;
+      display: block;
+    }
+    .lightbox-close {
+      position: absolute; top: -2.5rem; right: 0;
+      color: rgba(255,255,255,0.7); font-size: 1.5rem;
+      background: none; border: none; cursor: pointer;
+      transition: color 0.2s;
+    }
+    .lightbox-close:hover { color: var(--orange); }
+    .lightbox-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      color: var(--white); font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition);
+    }
+    .lightbox-nav:hover { background: var(--orange); border-color: var(--orange); }
+    .lightbox-prev { left: -3.5rem; }
+    .lightbox-next { right: -3.5rem; }
+    .lightbox-caption {
+      text-align: center; margin-top: 1rem;
+      color: rgba(255,255,255,0.65); font-size: 0.9rem;
+    }
+    .lightbox-counter {
+      position: absolute; top: -2.5rem; left: 0;
+      color: rgba(255,255,255,0.5); font-size: 0.85rem;
+    }
+
+    /* Video section */
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 1.5rem; }
+    .video-card {
+      border-radius: var(--radius-lg); overflow: hidden;
+      position: relative; cursor: pointer;
+      box-shadow: var(--shadow-card);
+    }
+    .video-card img { width: 100%; height: 220px; object-fit: cover; transition: transform 0.5s; }
+    .video-card:hover img { transform: scale(1.04); }
+    .video-play {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(10,22,40,0.3);
+    }
+    .play-btn {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      transition: var(--transition);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .video-card:hover .play-btn { transform: scale(1.1); background: var(--white); }
+    .video-card-title {
+      position: absolute; bottom: 1rem; left: 1rem; right: 1rem;
+      color: var(--white); font-weight: 700; font-size: 0.95rem;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    @media (max-width: 768px) {
+      .masonry-grid { columns: 2 160px; }
+      .lightbox-prev { left: -2.5rem; }
+      .lightbox-next { right: -2.5rem; }
+    }
+    @media (max-width: 480px) {
+      .masonry-grid { columns: 2 140px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-hero">
+    <div class="page-hero-content">
+      <h1>Travel <span>Gallery</span></h1>
+      <p>A visual journey through the world's most breathtaking destinations. Let the images inspire your next adventure.</p>
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Gallery</span></div>
+    </div>
+  </div>
+
+  <!-- ====== PHOTO GALLERY ====== -->
+  <section class="section">
+    <div class="container-wide">
+      <div class="section-header center">
+        <div class="section-tag">📸 Photos</div>
+        <h2 class="section-title">Travel <span>Memories</span></h2>
+        <p class="section-subtitle">Captured moments from across the globe — every picture tells a story.</p>
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-tabs" style="justify-content:center;margin-bottom:2rem">
+        <button class="filter-tab active" data-gcat="all">🌍 All</button>
+        <button class="filter-tab" data-gcat="landscapes">🏔️ Landscapes</button>
+        <button class="filter-tab" data-gcat="beaches">🏖️ Beaches</button>
+        <button class="filter-tab" data-gcat="adventure">🧗 Adventure</button>
+        <button class="filter-tab" data-gcat="culture">🏛️ Culture</button>
+      </div>
+
+      <div class="masonry-grid" id="masonry-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== VIDEOS ====== -->
+  <section class="section" style="background:var(--white);padding-top:0">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-tag">🎬 Videos</div>
+        <h2 class="section-title">Watch Our <span>Stories</span></h2>
+        <p class="section-subtitle">Cinematic travel films from our most iconic destinations.</p>
+      </div>
+      <div class="video-grid">
+        <div class="video-card">
+          <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&auto=format&fit=crop" alt="Bali" loading="lazy" />
+          <div class="video-play"><div class="play-btn">▶</div></div>
+          <div class="video-card-title">🌴 Bali: Island of Gods</div>
+        </div>
+        <div class="video-card">
+          <img src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&auto=format&fit=crop" alt="Alps" loading="lazy" />
+          <div class="video-play"><div class="play-btn">▶</div></div>
+          <div class="video-card-title">⛷️ Swiss Alps Adventure</div>
+        </div>
+        <div class="video-card">
+          <img src="https://images.unsplash.com/photo-1526392060635-9d6019884377?w=600&auto=format&fit=crop" alt="Machu Picchu" loading="lazy" />
+          <div class="video-play"><div class="play-btn">▶</div></div>
+          <div class="video-card-title">🏔️ Machu Picchu Unveiled</div>
+        </div>
+        <div class="video-card">
+          <img src="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=600&auto=format&fit=crop" alt="Maldives" loading="lazy" />
+          <div class="video-play"><div class="play-btn">▶</div></div>
+          <div class="video-card-title">🐠 Maldives Underwater World</div>
+        </div>
+        <div class="video-card">
+          <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&auto=format&fit=crop" alt="Paris" loading="lazy" />
+          <div class="video-play"><div class="play-btn">▶</div></div>
+          <div class="video-card-title">🗼 Paris: City of Lights</div>
+        </div>
+        <div class="video-card">
+          <img src="https://images.unsplash.com/photo-1493276040374-85c8e12f0c0e?w=600&auto=format&fit=crop" alt="Kyoto" loading="lazy" />
+          <div class="video-play"><div class="play-btn">▶</div></div>
+          <div class="video-card-title">⛩️ Kyoto: Ancient Japan</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-img-wrap">
+      <span class="lightbox-counter" id="lb-counter">1 / 12</span>
+      <button class="lightbox-close" id="lb-close">✕</button>
+      <button class="lightbox-nav lightbox-prev" id="lb-prev">←</button>
+      <img id="lb-img" src="" alt="Gallery" />
+      <button class="lightbox-nav lightbox-next" id="lb-next">→</button>
+      <div class="lightbox-caption" id="lb-caption"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const sizeClasses = ['tall','normal','normal','short','tall','short','normal','tall','normal','short','tall','normal'];
+
+    let currentGallery = [];
+    let lbIndex = 0;
+
+    function renderMasonry(category) {
+      const grid = document.getElementById('masonry-grid');
+      let items = WW_DATA.gallery;
+      if (category !== 'all') items = items.filter(i => i.cat === category);
+      currentGallery = items;
+      grid.innerHTML = items.map((item, i) => `
+        <div class="masonry-item ${sizeClasses[i % sizeClasses.length]} reveal" data-index="${i}">
+          <img src="${item.img}" alt="${item.title}" loading="lazy" />
+          <div class="masonry-item-overlay">
+            <h4>${item.title}</h4>
+            <p>${item.cat.charAt(0).toUpperCase() + item.cat.slice(1)}</p>
+          </div>
+          <div class="zoom-icon">🔍</div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.masonry-item').forEach(el => {
+        setTimeout(() => el.classList.add('visible'), 80);
+        el.addEventListener('click', () => openLightbox(parseInt(el.dataset.index)));
+      });
+    }
+
+    function openLightbox(idx) {
+      lbIndex = idx;
+      updateLightbox();
+      document.getElementById('lightbox').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateLightbox() {
+      const item = currentGallery[lbIndex];
+      if (!item) return;
+      document.getElementById('lb-img').src = item.img;
+      document.getElementById('lb-caption').textContent = item.title + ' — ' + item.cat;
+      document.getElementById('lb-counter').textContent = `${lbIndex + 1} / ${currentGallery.length}`;
+    }
+
+    document.getElementById('lb-close').addEventListener('click', () => {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    });
+    document.getElementById('lightbox').addEventListener('click', e => {
+      if (e.target === e.currentTarget) { e.currentTarget.classList.remove('open'); document.body.style.overflow = ''; }
+    });
+    document.getElementById('lb-prev').addEventListener('click', () => {
+      lbIndex = (lbIndex - 1 + currentGallery.length) % currentGallery.length;
+      updateLightbox();
+    });
+    document.getElementById('lb-next').addEventListener('click', () => {
+      lbIndex = (lbIndex + 1) % currentGallery.length;
+      updateLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      const lb = document.getElementById('lightbox');
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'ArrowLeft') { lbIndex = (lbIndex - 1 + currentGallery.length) % currentGallery.length; updateLightbox(); }
+      if (e.key === 'ArrowRight') { lbIndex = (lbIndex + 1) % currentGallery.length; updateLightbox(); }
+      if (e.key === 'Escape') { lb.classList.remove('open'); document.body.style.overflow = ''; }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        renderMasonry('all');
+        document.querySelectorAll('.filter-tab[data-gcat]').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.filter-tab[data-gcat]').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            renderMasonry(tab.dataset.gcat);
+          });
+        });
+        // Video click stub
+        document.querySelectorAll('.video-card').forEach(card => {
+          card.addEventListener('click', () => showToast('📹 Video player coming soon!'));
+        });
+      }, 50);
+    });
+  </script>
+</body>
+</html>

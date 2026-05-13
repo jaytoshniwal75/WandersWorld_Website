@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bali Bliss Package – WanderWorld Travels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .detail-layout { display: grid; grid-template-columns: 1fr 340px; gap: 3rem; align-items: start; }
+
+    /* Hero Gallery */
+    .detail-gallery { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 300px 200px; gap: 1rem; border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 2.5rem; }
+    .detail-gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; cursor: pointer; }
+    .detail-gallery img:hover { transform: scale(1.03); }
+    .detail-gallery img:first-child { grid-row: 1 / 3; }
+
+    /* Tabs */
+    .detail-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--gray-light); margin-bottom: 2rem; }
+    .detail-tab { padding: .85rem 1.5rem; font-size: .875rem; font-weight: 600; color: var(--text-mid); border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; transition: var(--transition); }
+    .detail-tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+    .detail-panel { display: none; }
+    .detail-panel.active { display: block; }
+
+    /* Itinerary */
+    .itinerary-day { border: 1px solid var(--gray-light); border-radius: var(--radius-md); margin-bottom: 1rem; overflow: hidden; }
+    .day-header { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; background: var(--off-white); cursor: pointer; transition: var(--transition); }
+    .day-header:hover { background: var(--gray-light); }
+    .day-num { width: 40px; height: 40px; background: var(--navy); color: var(--white); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .875rem; flex-shrink: 0; }
+    .day-title { flex: 1; font-weight: 700; color: var(--text-dark); font-size: .95rem; }
+    .day-toggle { color: var(--text-mid); font-size: 1.2rem; transition: transform .3s; }
+    .itinerary-day.open .day-toggle { transform: rotate(180deg); }
+    .day-content { padding: 1.5rem; border-top: 1px solid var(--gray-light); }
+    .day-activity { display: flex; gap: .75rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--gray-light); }
+    .day-activity:last-child { border: none; margin: 0; padding: 0; }
+    .activity-time { font-size: .75rem; font-weight: 700; color: var(--sky); min-width: 60px; margin-top: .2rem; }
+    .activity-content h4 { font-size: .9rem; font-weight: 700; color: var(--text-dark); margin-bottom: .2rem; }
+    .activity-content p { font-size: .82rem; color: var(--text-mid); line-height: 1.6; }
+
+    /* Includes/Excludes */
+    .inc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .inc-list, .exc-list { background: var(--white); border-radius: var(--radius-md); padding: 1.5rem; box-shadow: var(--shadow-card); }
+    .inc-list h4 { color: #16a34a; margin-bottom: 1rem; font-size: .9rem; display: flex; align-items: center; gap: .5rem; }
+    .exc-list h4 { color: #dc2626; margin-bottom: 1rem; font-size: .9rem; display: flex; align-items: center; gap: .5rem; }
+    .inc-list ul, .exc-list ul { display: flex; flex-direction: column; gap: .5rem; }
+    .inc-list li { font-size: .82rem; color: var(--text-mid); display: flex; align-items: center; gap: .5rem; }
+    .inc-list li::before { content: '✓'; color: #16a34a; font-weight: 800; }
+    .exc-list li { font-size: .82rem; color: var(--text-mid); display: flex; align-items: center; gap: .5rem; }
+    .exc-list li::before { content: '✗'; color: #dc2626; font-weight: 800; }
+
+    /* Sidebar */
+    .detail-sidebar { position: sticky; top: 7rem; }
+    .price-card { background: var(--white); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-lg); border-top: 4px solid var(--orange); margin-bottom: 1.5rem; }
+    .price-card .original { text-decoration: line-through; color: var(--text-mid); font-size: .875rem; }
+    .price-card .current-price { font-size: 2.5rem; font-weight: 800; color: var(--orange); font-family: var(--font-display); }
+    .price-card .per { font-size: .875rem; color: var(--text-mid); }
+    .price-card .discount-badge { background: #dcfce7; color: #16a34a; font-size: .75rem; font-weight: 700; padding: .25rem .75rem; border-radius: 99px; display: inline-block; margin-bottom: 1rem; }
+    .price-features { display: flex; flex-direction: column; gap: .6rem; margin: 1.25rem 0; }
+    .price-feature { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--text-mid); }
+    .price-feature::before { content: '✓'; color: var(--sky); font-weight: 800; }
+    .avail-badge { display: flex; align-items: center; gap: .5rem; font-size: .8rem; color: #15803d; background: #dcfce7; padding: .4rem .8rem; border-radius: 99px; margin-bottom: 1.25rem; width: fit-content; }
+    .avail-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; }
+
+    .hotel-card { background: var(--white); border-radius: var(--radius-lg); padding: 1.25rem; box-shadow: var(--shadow-card); margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; }
+    .hotel-card img { width: 70px; height: 70px; border-radius: var(--radius-sm); object-fit: cover; }
+    .hotel-card h4 { font-size: .9rem; font-weight: 700; color: var(--text-dark); margin-bottom: .2rem; }
+    .hotel-card p { font-size: .78rem; color: var(--text-mid); }
+    .hotel-stars { color: #fbbf24; font-size: .8rem; }
+
+    @media (max-width: 968px) { .detail-layout { grid-template-columns: 1fr; } .detail-sidebar { position: static; } .detail-gallery { grid-template-rows: 220px 150px; } .inc-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="page-hero" style="min-height:40vh">
+    <div class="page-hero-content">
+      <div class="dest-card-tag" style="margin:0 auto .75rem;display:inline-block">7 Days / 6 Nights</div>
+      <h1>Bali <span>Bliss Package</span></h1>
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><a href="packages.html">Packages</a><span>›</span><span>Bali Bliss</span></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <!-- Gallery -->
+      <div class="detail-gallery reveal">
+        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&auto=format&fit=crop" alt="Bali" />
+        <img src="https://images.unsplash.com/photo-1544644181-1484b3fdfc32?w=600&auto=format&fit=crop" alt="Bali Temple" />
+        <img src="https://images.unsplash.com/photo-1573790387438-4da905039392?w=600&auto=format&fit=crop" alt="Bali Rice" />
+      </div>
+
+      <div class="detail-layout">
+        <!-- Main -->
+        <div>
+          <!-- Quick facts -->
+          <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;padding:1.25rem;background:var(--white);border-radius:var(--radius-md);box-shadow:var(--shadow-card)">
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-mid)">📅 <strong style="color:var(--text-dark)">7 Days / 6 Nights</strong></div>
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-mid)">👥 <strong style="color:var(--text-dark)">2–10 Travelers</strong></div>
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-mid)">✈️ <strong style="color:var(--text-dark)">International</strong></div>
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-mid)">🌡️ <strong style="color:var(--text-dark)">Best: Apr–Oct</strong></div>
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-mid)">⭐ <strong style="color:var(--text-dark)">4.9 (340 reviews)</strong></div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="detail-tabs">
+            <div class="detail-tab active" data-panel="overview">Overview</div>
+            <div class="detail-tab" data-panel="itinerary">Itinerary</div>
+            <div class="detail-tab" data-panel="inclusions">Inclusions</div>
+            <div class="detail-tab" data-panel="hotels">Hotels</div>
+          </div>
+
+          <!-- Overview -->
+          <div class="detail-panel active" id="panel-overview">
+            <h3 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:1rem">About This Package</h3>
+            <p style="color:var(--text-mid);line-height:1.8;margin-bottom:1rem">Experience the magic of Bali — the Island of Gods — with our meticulously crafted 7-day package. From the iconic rice terraces of Tegallalang to the sacred Tanah Lot temple, from the spiritual heart of Ubud to the vibrant beach clubs of Seminyak, this package captures Bali's soul in every experience.</p>
+            <p style="color:var(--text-mid);line-height:1.8;margin-bottom:2rem">Our expert local guides take you beyond the tourist trail to hidden waterfalls, traditional cooking classes, and authentic village ceremonies. Whether you're a couple seeking romance, a family wanting adventure, or a solo traveler on a spiritual journey — this package is crafted for you.</p>
+
+            <h4 style="font-weight:700;margin-bottom:1rem;color:var(--text-dark)">🌟 Package Highlights</h4>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem">
+              ${['🌾 Tegallalang Rice Terraces','🌊 Tanah Lot Sunset Temple','🐬 Dolphin Watching, Lovina','🏄 Surfing Lesson, Kuta','🍜 Balinese Cooking Class','💆 Traditional Spa Treatment','🐒 Ubud Sacred Monkey Forest','🌋 Mount Batur Sunrise Trek'].map(h=>`<div style="background:var(--off-white);padding:.85rem;border-radius:var(--radius-sm);font-size:.82rem;color:var(--text-mid);display:flex;align-items:center;gap:.4rem">${h}</div>`).join('')}
+            </div>
+          </div>
+
+          <!-- Itinerary -->
+          <div class="detail-panel" id="panel-itinerary">
+            <div id="itinerary-list"></div>
+          </div>
+
+          <!-- Inclusions -->
+          <div class="detail-panel" id="panel-inclusions">
+            <div class="inc-grid">
+              <div class="inc-list">
+                <h4>✅ Included</h4>
+                <ul>
+                  <li>Round-trip economy class flights</li>
+                  <li>6 nights accommodation (4-star)</li>
+                  <li>Daily breakfast & 3 dinners</li>
+                  <li>All airport & hotel transfers</li>
+                  <li>Certified English-speaking guide</li>
+                  <li>All entrance fees mentioned</li>
+                  <li>Traditional Balinese spa (1 session)</li>
+                  <li>Cooking class experience</li>
+                  <li>Travel insurance (basic)</li>
+                  <li>24/7 WanderWorld support</li>
+                </ul>
+              </div>
+              <div class="exc-list">
+                <h4>❌ Excluded</h4>
+                <ul>
+                  <li>Visa on Arrival fees (~₹2,000)</li>
+                  <li>Personal expenses & shopping</li>
+                  <li>Optional adventure activities</li>
+                  <li>Alcoholic beverages</li>
+                  <li>Tips for guides & drivers</li>
+                  <li>Upgraded flight seats</li>
+                  <li>Travel insurance upgrades</li>
+                  <li>Any meals not specified</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hotels -->
+          <div class="detail-panel" id="panel-hotels">
+            <p style="color:var(--text-mid);margin-bottom:1.5rem;font-size:.875rem">All accommodations are carefully selected for comfort, location, and authentic Balinese character.</p>
+            ${[
+              {name:'Alaya Resort Ubud', loc:'Ubud • 2 nights', stars:5, img:'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=200&auto=format&fit=crop', desc:'Nestled among rice fields, this resort embodies Balinese tranquility with infinity pool and spa.'},
+              {name:'The Layar Seminyak', loc:'Seminyak • 2 nights', stars:5, img:'https://images.unsplash.com/photo-1540518614846-7eded433c457?w=200&auto=format&fit=crop', desc:'Luxury villa resort near Seminyak beach. Private pool villas with butler service.'},
+              {name:'Padma Resort Legian', loc:'Legian • 2 nights', stars:4, img:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=200&auto=format&fit=crop', desc:'Oceanfront resort with stunning sunset views and world-class dining options.'},
+            ].map(h=>`
+              <div class="hotel-card reveal">
+                <img src="${h.img}" alt="${h.name}" loading="lazy" />
+                <div>
+                  <div class="hotel-stars">${'★'.repeat(h.stars)}</div>
+                  <h4>${h.name}</h4>
+                  <p>📍 ${h.loc}</p>
+                  <p style="margin-top:.25rem">${h.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="detail-sidebar">
+          <div class="price-card reveal">
+            <div class="discount-badge">22% OFF — Limited Time!</div>
+            <div class="original">₹58,000</div>
+            <div class="current-price">₹45,000</div>
+            <div class="per">per person (inclusive of taxes)</div>
+            <div class="avail-badge" style="margin-top:1rem"><div class="avail-dot"></div> Only 6 seats left!</div>
+            <div class="price-features">
+              <div class="price-feature">Round-trip flights included</div>
+              <div class="price-feature">4-star hotel accommodation</div>
+              <div class="price-feature">Daily breakfast + 3 dinners</div>
+              <div class="price-feature">Expert guide & transfers</div>
+              <div class="price-feature">Free cancellation (30 days)</div>
+            </div>
+            <a href="booking.html" class="btn-primary" style="width:100%;justify-content:center;margin-bottom:.75rem">🚀 Book Now</a>
+            <a href="contact.html" class="btn-secondary" style="width:100%;justify-content:center;background:var(--off-white);color:var(--text-dark);border-color:var(--gray-light)">📞 Enquire Now</a>
+          </div>
+
+          <div style="background:var(--white);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--shadow-card)">
+            <h4 style="font-weight:700;margin-bottom:1rem;color:var(--text-dark);font-size:.95rem">🌤 Bali Weather</h4>
+            <div style="display:flex;align-items:center;gap:1rem">
+              <div style="font-size:3rem">☀️</div>
+              <div><div style="font-size:1.8rem;font-weight:800;color:var(--orange)">32°C</div><div style="font-size:.8rem;color:var(--text-mid)">Tropical & Sunny</div></div>
+            </div>
+            <p style="font-size:.8rem;color:var(--text-mid);margin-top:.75rem">Best time to visit: April–October (dry season). Avoid January-February (monsoon season).</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // Itinerary data
+    const itinerary = [
+      { day: 1, title: 'Arrival in Bali & Kuta Beach', activities: [
+        { time: '2:00 PM', title: 'Airport Arrival & Welcome', desc: 'Met by our guide. Transfer to Kuta hotel. Welcome drink & orientation.' },
+        { time: '5:00 PM', title: 'Sunset at Kuta Beach', desc: 'Relax at iconic Kuta Beach. Watch the legendary Bali sunset over the Indian Ocean.' },
+        { time: '7:30 PM', title: 'Welcome Dinner', desc: 'Traditional Balinese feast at a local warung with cultural dance performance.' },
+      ]},
+      { day: 2, title: 'Ubud Rice Terraces & Monkey Forest', activities: [
+        { time: '8:00 AM', title: 'Tegallalang Rice Terraces', desc: 'Explore the breathtaking UNESCO-listed rice terraces with photo opportunities.' },
+        { time: '11:00 AM', title: 'Sacred Monkey Forest', desc: 'Visit the ancient Padangtegal Mandala Wisata Wenara Wana sanctuary with 1,260 monkeys.' },
+        { time: '2:00 PM', title: 'Ubud Art Market', desc: 'Browse local handicrafts, batik fabrics, and Balinese art at the famous market.' },
+        { time: '4:00 PM', title: 'Balinese Cooking Class', desc: 'Learn to cook authentic Balinese dishes with a local chef. Dinner included.' },
+      ]},
+      { day: 3, title: 'Temples & Spiritual Journey', activities: [
+        { time: '6:00 AM', title: 'Sunrise Yoga', desc: 'Optional sunrise yoga session overlooking rice paddies. A soul-enriching experience.' },
+        { time: '9:00 AM', title: 'Besakih Mother Temple', desc: 'Visit Bali\'s most important and largest Hindu temple complex on the slopes of Mt. Agung.' },
+        { time: '2:00 PM', title: 'Tirta Empul Holy Springs', desc: 'Experience the sacred purification ritual at the holy water temple of Tirta Empul.' },
+        { time: '5:30 PM', title: 'Tanah Lot Sunset', desc: 'Watch the sun set behind the iconic sea temple of Tanah Lot — a photographer\'s dream.' },
+      ]},
+      { day: 4, title: 'Mount Batur & Hot Springs', activities: [
+        { time: '3:30 AM', title: 'Mount Batur Sunrise Trek', desc: 'Early morning trek to the summit of Mount Batur (1,717m). Watch the sunrise over clouds.' },
+        { time: '10:00 AM', title: 'Natural Hot Springs', desc: 'Relax in Toya Devasya natural hot springs with views of Mount Batur.' },
+        { time: '2:00 PM', title: 'Traditional Spa', desc: 'Complimentary 90-minute traditional Balinese massage & aromatherapy.' },
+      ]},
+      { day: 5, title: 'Seminyak Beach & Surfing', activities: [
+        { time: '9:00 AM', title: 'Surfing Lesson', desc: '2-hour beginner surfing lesson with certified instructors at Kuta beach.' },
+        { time: '2:00 PM', title: 'Seminyak Beach Club', desc: 'Afternoon at a luxury beach club. Swimming, sunbathing, and cocktails.' },
+        { time: '7:00 PM', title: 'Seminyak Dining', desc: 'Dinner at one of Seminyak\'s world-famous restaurants on the beach.' },
+      ]},
+      { day: 6, title: 'Water Sports & Nusa Dua', activities: [
+        { time: '9:00 AM', title: 'Water Sports', desc: 'Thrilling water sports: parasailing, jet skiing, banana boat, and snorkeling.' },
+        { time: '2:00 PM', title: 'Nusa Dua Beach', desc: 'Relax at pristine Nusa Dua beach. Crystal clear water, white sand.' },
+        { time: '7:00 PM', title: 'Farewell Dinner', desc: 'Special farewell dinner with live traditional Kecak fire dance performance.' },
+      ]},
+      { day: 7, title: 'Departure Day', activities: [
+        { time: '9:00 AM', title: 'Free Morning', desc: 'Last-minute shopping at Kuta Square or Beachwalk Mall for souvenirs.' },
+        { time: '12:00 PM', title: 'Hotel Checkout', desc: 'Check out. Luggage stored at hotel until transfer time.' },
+        { time: '3:00 PM', title: 'Airport Transfer', desc: 'Transfer to Ngurah Rai International Airport for your flight home.' },
+      ]},
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        // Render itinerary
+        const list = document.getElementById('itinerary-list');
+        if (list) {
+          list.innerHTML = itinerary.map(day => `
+            <div class="itinerary-day">
+              <div class="day-header">
+                <div class="day-num">D${day.day}</div>
+                <div class="day-title">${day.title}</div>
+                <div class="day-toggle">▼</div>
+              </div>
+              <div class="day-content" style="display:none">
+                ${day.activities.map(a => `
+                  <div class="day-activity">
+                    <div class="activity-time">${a.time}</div>
+                    <div class="activity-content"><h4>${a.title}</h4><p>${a.desc}</p></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('');
+
+          list.querySelectorAll('.itinerary-day').forEach(day => {
+            day.querySelector('.day-header').addEventListener('click', () => {
+              const content = day.querySelector('.day-content');
+              const isOpen = day.classList.contains('open');
+              list.querySelectorAll('.itinerary-day').forEach(d => {
+                d.classList.remove('open');
+                d.querySelector('.day-content').style.display = 'none';
+              });
+              if (!isOpen) { day.classList.add('open'); content.style.display = 'block'; }
+            });
+          });
+          // Open first by default
+          list.querySelector('.itinerary-day').querySelector('.day-header').click();
+        }
+
+        // Tab switching
+        document.querySelectorAll('.detail-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.detail-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+          });
+        });
+      }, 50);
+    });
+  </script>
+</body>
+</html>

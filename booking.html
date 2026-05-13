@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Now – WanderWorld Travels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .booking-layout { display: grid; grid-template-columns: 1fr 380px; gap: 3rem; align-items: start; }
+    .booking-form-card { background: var(--white); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-card); }
+    .booking-form-card h2 { font-family: var(--font-display); font-size: 1.75rem; margin-bottom: .5rem; }
+    .booking-form-card > p { color: var(--text-mid); margin-bottom: 2rem; font-size: .9rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-section-title { font-size: .8rem; font-weight: 700; color: var(--text-mid); letter-spacing: 1px; text-transform: uppercase; margin: 1.5rem 0 .75rem; padding-bottom: .5rem; border-bottom: 1px solid var(--gray-light); }
+    .payment-options { display: grid; grid-template-columns: repeat(3,1fr); gap: .75rem; }
+    .payment-opt { border: 2px solid var(--gray-light); border-radius: var(--radius-md); padding: .75rem; text-align: center; cursor: pointer; transition: var(--transition); }
+    .payment-opt:hover { border-color: var(--sky); }
+    .payment-opt.selected { border-color: var(--sky); background: rgba(56,189,248,.08); }
+    .payment-opt input { display: none; }
+    .payment-opt .label { font-size: .8rem; font-weight: 600; color: var(--text-dark); margin-top: .4rem; }
+    .payment-opt .icon { font-size: 1.5rem; }
+
+    /* Summary Card */
+    .summary-card { background: var(--navy); color: var(--white); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-lg); position: sticky; top: 7rem; }
+    .summary-card h3 { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 1.5rem; }
+    .summary-img { width: 100%; height: 180px; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 1.25rem; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: .875rem; }
+    .summary-row:last-of-type { border: none; }
+    .summary-row .label { color: rgba(255,255,255,.6); }
+    .summary-row .value { font-weight: 600; }
+    .summary-total { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; margin-top: .5rem; border-top: 2px solid rgba(255,255,255,.15); }
+    .summary-total .label { color: rgba(255,255,255,.8); font-size: .9rem; }
+    .summary-total .value { font-size: 1.5rem; font-weight: 800; color: var(--orange); }
+    .trust-badges { display: flex; gap: .75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .trust-badge { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: .4rem .75rem; font-size: .72rem; color: rgba(255,255,255,.65); display: flex; align-items: center; gap: .3rem; }
+
+    /* Success Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: var(--transition); }
+    .modal-overlay.open { opacity: 1; visibility: visible; }
+    .modal-box { background: var(--white); border-radius: var(--radius-lg); padding: 3rem; text-align: center; max-width: 440px; width: 90%; box-shadow: var(--shadow-lg); transform: scale(.9); transition: var(--transition); }
+    .modal-overlay.open .modal-box { transform: scale(1); }
+    .modal-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .modal-box h2 { font-family: var(--font-display); font-size: 1.75rem; color: var(--navy); margin-bottom: .75rem; }
+    .modal-box p { color: var(--text-mid); line-height: 1.7; margin-bottom: 1.5rem; }
+    .booking-ref { background: var(--off-white); border-radius: var(--radius-md); padding: .75rem 1.25rem; font-weight: 800; font-size: 1.2rem; color: var(--navy); letter-spacing: 2px; display: inline-block; margin-bottom: 1.5rem; }
+
+    @media (max-width: 968px) { .booking-layout { grid-template-columns: 1fr; } .summary-card { position: static; } }
+    @media (max-width: 540px) { .form-row { grid-template-columns: 1fr; } .payment-options { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="page-hero">
+    <div class="page-hero-content">
+      <h1>Book Your <span>Adventure</span></h1>
+      <p>Complete your booking in minutes. Secure payment, instant confirmation.</p>
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Booking</span></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="booking-layout">
+        <!-- Form -->
+        <div class="booking-form-card reveal">
+          <h2>Complete Your Booking</h2>
+          <p>Fill in your details below. All bookings are confirmed within 24 hours.</p>
+
+          <form id="booking-form" novalidate>
+            <div class="form-section-title">👤 Personal Information</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input type="text" class="form-control" id="fname" placeholder="John" />
+                <div class="form-error" id="fname-err"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input type="text" class="form-control" id="lname" placeholder="Doe" />
+                <div class="form-error" id="lname-err"></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Email Address *</label>
+                <input type="email" class="form-control" id="email" placeholder="john@example.com" />
+                <div class="form-error" id="email-err"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number *</label>
+                <input type="tel" class="form-control" id="phone" placeholder="+91 98765 43210" />
+                <div class="form-error" id="phone-err"></div>
+              </div>
+            </div>
+
+            <div class="form-section-title">✈️ Trip Details</div>
+            <div class="form-group">
+              <label class="form-label">Destination / Package *</label>
+              <select class="form-control" id="destination">
+                <option value="">Select destination...</option>
+                <option>Bali Bliss Package – ₹45,000</option>
+                <option>Himalayan Trek Adventure – ₹32,000</option>
+                <option>European Grand Tour – ₹1,80,000</option>
+                <option>Golden Triangle India – ₹22,000</option>
+                <option>Maldives Luxury Escape – ₹1,85,000</option>
+                <option>Kerala Backwaters – ₹18,000</option>
+                <option>Custom Package (specify below)</option>
+              </select>
+              <div class="form-error" id="dest-err"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Departure Date *</label>
+                <input type="date" class="form-control" id="dep-date" />
+                <div class="form-error" id="date-err"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Number of Travelers *</label>
+                <select class="form-control" id="travelers">
+                  <option>1 Person</option>
+                  <option>2 Persons</option>
+                  <option>3 Persons</option>
+                  <option>4 Persons</option>
+                  <option>5+ Persons (contact us)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Special Requests (Optional)</label>
+              <textarea class="form-control" id="special" rows="3" placeholder="Any dietary requirements, accessibility needs, or special occasions..."></textarea>
+            </div>
+
+            <div class="form-section-title">💳 Payment Method</div>
+            <div class="payment-options" id="payment-opts">
+              <label class="payment-opt selected">
+                <input type="radio" name="payment" value="card" checked />
+                <div class="icon">💳</div>
+                <div class="label">Credit/Debit Card</div>
+              </label>
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="upi" />
+                <div class="icon">📱</div>
+                <div class="label">UPI / GPay</div>
+              </label>
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="netbanking" />
+                <div class="icon">🏦</div>
+                <div class="label">Net Banking</div>
+              </label>
+            </div>
+
+            <div id="card-fields" style="margin-top:1rem">
+              <div class="form-group">
+                <label class="form-label">Card Number</label>
+                <input type="text" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" id="card-num" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Expiry Date</label>
+                  <input type="text" class="form-control" placeholder="MM/YY" maxlength="5" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">CVV</label>
+                  <input type="password" class="form-control" placeholder="•••" maxlength="4" />
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:1.5rem;display:flex;align-items:center;gap:.75rem">
+              <input type="checkbox" id="terms" style="width:16px;height:16px;accent-color:var(--orange)" />
+              <label for="terms" style="font-size:.85rem;color:var(--text-mid)">I agree to the <a href="#" style="color:var(--sky)">Terms & Conditions</a> and <a href="#" style="color:var(--sky)">Privacy Policy</a></label>
+            </div>
+            <div class="form-error" id="terms-err"></div>
+
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;margin-top:1.5rem;padding:1rem">🚀 Confirm Booking</button>
+          </form>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-card reveal">
+          <h3>📋 Booking Summary</h3>
+          <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&auto=format&fit=crop" alt="Package" class="summary-img" id="summary-img" />
+          <div class="summary-row"><span class="label">Package</span><span class="value" id="sum-dest">Bali Bliss Package</span></div>
+          <div class="summary-row"><span class="label">Duration</span><span class="value">7 Days / 6 Nights</span></div>
+          <div class="summary-row"><span class="label">Travelers</span><span class="value" id="sum-travelers">2 Persons</span></div>
+          <div class="summary-row"><span class="label">Departure</span><span class="value" id="sum-date">—</span></div>
+          <div class="summary-row"><span class="label">Base Price</span><span class="value">₹45,000</span></div>
+          <div class="summary-row"><span class="label">Taxes & Fees</span><span class="value">₹4,500</span></div>
+          <div class="summary-row"><span class="label">Discount (WANDER30)</span><span class="value" style="color:#22c55e">-₹9,000</span></div>
+          <div class="summary-total"><span class="label">Total Amount</span><span class="value">₹40,500</span></div>
+          <div class="trust-badges">
+            <div class="trust-badge">🔒 Secure Payment</div>
+            <div class="trust-badge">✅ Instant Confirmation</div>
+            <div class="trust-badge">🔄 Free Cancellation</div>
+            <div class="trust-badge">📞 24/7 Support</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="success-modal">
+    <div class="modal-box">
+      <div class="modal-icon">🎉</div>
+      <h2>Booking Confirmed!</h2>
+      <p>Your adventure is booked! We've sent a confirmation email with all details. Our team will contact you within 24 hours.</p>
+      <div class="booking-ref" id="booking-ref">WW-2025-XXXX</div>
+      <a href="index.html" class="btn-primary" style="display:inline-flex">Back to Home</a>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // Min date = today
+    document.getElementById('dep-date').min = new Date().toISOString().split('T')[0];
+
+    // Payment method toggle
+    document.querySelectorAll('.payment-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.payment-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        const val = opt.querySelector('input').value;
+        document.getElementById('card-fields').style.display = val === 'card' ? '' : 'none';
+      });
+    });
+
+    // Card number formatting
+    document.getElementById('card-num')?.addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim();
+    });
+
+    // Update summary
+    document.getElementById('destination').addEventListener('change', e => {
+      const val = e.target.value;
+      document.getElementById('sum-dest').textContent = val || '—';
+    });
+    document.getElementById('travelers').addEventListener('change', e => {
+      document.getElementById('sum-travelers').textContent = e.target.value;
+    });
+    document.getElementById('dep-date').addEventListener('change', e => {
+      const d = new Date(e.target.value);
+      document.getElementById('sum-date').textContent = d.toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
+    });
+
+    // Form validation
+    document.getElementById('booking-form').addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+      const fields = [
+        {id:'fname', errId:'fname-err', msg:'First name is required'},
+        {id:'lname', errId:'lname-err', msg:'Last name is required'},
+        {id:'email', errId:'email-err', msg:'Valid email is required', check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)},
+        {id:'phone', errId:'phone-err', msg:'Valid phone number required', check: v => v.replace(/\D/g,'').length >= 10},
+        {id:'destination', errId:'dest-err', msg:'Please select a destination'},
+        {id:'dep-date', errId:'date-err', msg:'Please select a departure date'},
+      ];
+      fields.forEach(f => {
+        const el = document.getElementById(f.id);
+        const err = document.getElementById(f.errId);
+        const val = el?.value?.trim();
+        const ok = f.check ? f.check(val) : !!val;
+        if (!ok) { err.textContent = f.msg; el?.classList.add('error'); valid = false; }
+        else { err.textContent = ''; el?.classList.remove('error'); }
+      });
+      // Terms
+      if (!document.getElementById('terms').checked) {
+        document.getElementById('terms-err').textContent = 'Please accept the terms to proceed';
+        valid = false;
+      } else { document.getElementById('terms-err').textContent = ''; }
+
+      if (valid) {
+        const ref = 'WW-2025-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('booking-ref').textContent = ref;
+        document.getElementById('success-modal').classList.add('open');
+      }
+    });
+
+    document.getElementById('success-modal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+    });
+  </script>
+</body>
+</html>

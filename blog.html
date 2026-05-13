@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Blog – WanderWorld Travels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .blog-layout { display: grid; grid-template-columns: 1fr 320px; gap: 3rem; align-items: start; }
+
+    /* Blog Cards */
+    .blog-card {
+      display: grid; grid-template-columns: 280px 1fr; gap: 0;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+      margin-bottom: 2rem;
+      cursor: pointer;
+    }
+    .blog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .blog-card-img { position: relative; overflow: hidden; }
+    .blog-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; min-height: 220px; }
+    .blog-card:hover .blog-card-img img { transform: scale(1.06); }
+    .blog-card-cat {
+      position: absolute; top: 1rem; left: 1rem;
+      background: var(--orange); color: var(--white);
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 0.3rem 0.8rem; border-radius: 99px;
+    }
+    .blog-card-body { padding: 2rem; display: flex; flex-direction: column; justify-content: center; }
+    .blog-card-meta { display: flex; gap: 1rem; font-size: 0.78rem; color: var(--text-mid); margin-bottom: 0.75rem; }
+    .blog-card-meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .blog-card-body h3 {
+      font-family: var(--font-display); font-size: 1.25rem;
+      color: var(--text-dark); margin-bottom: 0.75rem; line-height: 1.35;
+      transition: var(--transition);
+    }
+    .blog-card:hover .blog-card-body h3 { color: var(--orange); }
+    .blog-card-body p { color: var(--text-mid); font-size: 0.875rem; line-height: 1.7; margin-bottom: 1.25rem; }
+    .read-more { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--sky); font-weight: 600; font-size: 0.85rem; transition: var(--transition); }
+    .read-more:hover { gap: 0.7rem; }
+    .blog-card-author { display: flex; align-items: center; gap: 0.5rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--gray-light); }
+    .blog-card-author-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; color: var(--white); font-size: 0.7rem; font-weight: 700; }
+    .blog-card-author span { font-size: 0.8rem; color: var(--text-mid); }
+    .blog-card-author strong { font-size: 0.85rem; color: var(--text-dark); }
+
+    /* Featured big card */
+    .blog-featured {
+      grid-template-columns: 1fr;
+      margin-bottom: 2rem;
+    }
+    .blog-featured .blog-card-img { height: 380px; }
+    .blog-featured .blog-card-body { padding: 2.5rem; }
+    .blog-featured h3 { font-size: 1.75rem; }
+
+    /* Sidebar */
+    .sidebar { position: sticky; top: 7rem; }
+    .sidebar-card { background: var(--white); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-card); margin-bottom: 1.5rem; }
+    .sidebar-card h4 { font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--orange); display: inline-block; }
+    .sidebar-search { display: flex; gap: 0.5rem; }
+    .sidebar-search input { flex: 1; padding: 0.65rem 1rem; border: 1.5px solid var(--gray-light); border-radius: 99px; font-size: 0.85rem; outline: none; transition: var(--transition); background: var(--off-white); }
+    .sidebar-search input:focus { border-color: var(--sky); }
+    .sidebar-search button { width: 38px; height: 38px; background: var(--orange); color: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .cat-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .cat-item { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); font-size: 0.875rem; }
+    .cat-item:hover { background: var(--off-white); color: var(--orange); }
+    .cat-count { background: var(--off-white); color: var(--text-mid); font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 99px; font-weight: 600; }
+    .recent-post { display: flex; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid var(--gray-light); }
+    .recent-post:last-child { border: none; padding-bottom: 0; }
+    .recent-post img { width: 64px; height: 64px; border-radius: var(--radius-sm); object-fit: cover; flex-shrink: 0; }
+    .recent-post-info h5 { font-size: 0.82rem; font-weight: 600; color: var(--text-dark); line-height: 1.4; margin-bottom: 0.25rem; }
+    .recent-post-info span { font-size: 0.75rem; color: var(--text-mid); }
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tag-pill { background: var(--off-white); color: var(--text-mid); padding: 0.35rem 0.9rem; border-radius: 99px; font-size: 0.78rem; cursor: pointer; transition: var(--transition); border: 1px solid var(--gray-light); }
+    .tag-pill:hover { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+    /* Travel Tips strip */
+    .tips-strip { background: linear-gradient(135deg, var(--navy), var(--navy-light)); padding: 4rem 2rem; }
+    .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 1.5rem; }
+    .tip-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); padding: 1.5rem; transition: var(--transition); }
+    .tip-card:hover { background: rgba(255,255,255,0.12); }
+    .tip-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+    .tip-card h4 { color: var(--white); font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .tip-card p { color: rgba(255,255,255,0.55); font-size: 0.82rem; line-height: 1.6; }
+
+    @media (max-width: 968px) { .blog-layout { grid-template-columns: 1fr; } .sidebar { position: static; } .blog-card { grid-template-columns: 1fr; } .blog-card-img img { min-height: 200px; } }
+  </style>
+</head>
+<body>
+  <div class="page-hero">
+    <div class="page-hero-content">
+      <h1>Travel <span>Blog</span></h1>
+      <p>Inspiring stories, travel tips, adventure guides, and destination secrets from our expert explorers.</p>
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Blog</span></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="blog-layout">
+        <!-- Main Content -->
+        <div>
+          <!-- Featured Post -->
+          <div class="blog-card blog-featured reveal" id="blog-featured"></div>
+          <!-- Rest of posts -->
+          <div id="blog-posts-list"></div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="sidebar-card">
+            <h4>Search</h4>
+            <div class="sidebar-search">
+              <input type="text" placeholder="Search articles..." />
+              <button>🔍</button>
+            </div>
+          </div>
+          <div class="sidebar-card">
+            <h4>Categories</h4>
+            <div class="cat-list">
+              <div class="cat-item">Travel Tips <span class="cat-count">12</span></div>
+              <div class="cat-item">Budget Travel <span class="cat-count">8</span></div>
+              <div class="cat-item">Adventure <span class="cat-count">15</span></div>
+              <div class="cat-item">Luxury <span class="cat-count">6</span></div>
+              <div class="cat-item">Safety <span class="cat-count">5</span></div>
+              <div class="cat-item">Seasonal <span class="cat-count">9</span></div>
+            </div>
+          </div>
+          <div class="sidebar-card">
+            <h4>Recent Posts</h4>
+            <div id="recent-posts"></div>
+          </div>
+          <div class="sidebar-card">
+            <h4>Tags</h4>
+            <div class="tag-cloud">
+              <span class="tag-pill">Bali</span>
+              <span class="tag-pill">Europe</span>
+              <span class="tag-pill">Solo Travel</span>
+              <span class="tag-pill">Budget</span>
+              <span class="tag-pill">Maldives</span>
+              <span class="tag-pill">Himalaya</span>
+              <span class="tag-pill">Food</span>
+              <span class="tag-pill">Adventure</span>
+              <span class="tag-pill">Luxury</span>
+              <span class="tag-pill">Family</span>
+              <span class="tag-pill">Honeymoon</span>
+              <span class="tag-pill">Japan</span>
+            </div>
+          </div>
+          <div class="sidebar-card" style="background:var(--navy)">
+            <h4 style="color:var(--white)">Newsletter</h4>
+            <p style="color:rgba(255,255,255,.6);font-size:.85rem;margin-bottom:1rem">Get travel tips & deals delivered weekly.</p>
+            <input type="email" placeholder="Your email..." style="width:100%;padding:.65rem 1rem;border-radius:var(--radius-md);border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:var(--white);font-size:.85rem;margin-bottom:.75rem;outline:none" />
+            <button class="btn-primary" style="width:100%;justify-content:center;padding:.7rem">Subscribe</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Travel Tips -->
+  <section class="tips-strip">
+    <div class="container">
+      <div class="section-header center" style="margin-bottom:2.5rem">
+        <div class="section-tag" style="color:var(--sky);border-color:rgba(56,189,248,.3)">💡 Tips</div>
+        <h2 class="section-title" style="color:var(--white)">Essential <span>Travel Tips</span></h2>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card reveal"><div class="tip-icon">📄</div><h4>Get Travel Insurance</h4><p>Always buy comprehensive travel insurance before any international trip. It can save thousands in emergencies.</p></div>
+        <div class="tip-card reveal"><div class="tip-icon">💰</div><h4>Book Early for Deals</h4><p>Flights booked 2-3 months ahead can save you 30-40%. Use price alert tools to catch the best deals.</p></div>
+        <div class="tip-card reveal"><div class="tip-icon">🎒</div><h4>Pack Light</h4><p>Follow the 1-2-3 rule: 1 bag, 2 shoes, 3 bottoms. Packing light gives you freedom and saves baggage fees.</p></div>
+        <div class="tip-card reveal"><div class="tip-icon">💳</div><h4>Use Travel Cards</h4><p>Travel-friendly credit cards with zero forex fees and lounge access can save significantly on international trips.</p></div>
+        <div class="tip-card reveal"><div class="tip-icon">📱</div><h4>Download Offline Maps</h4><p>Download Google Maps offline for your destination. Works without data and is a lifesaver when roaming charges are high.</p></div>
+        <div class="tip-card reveal"><div class="tip-icon">🌍</div><h4>Learn Basic Local Phrases</h4><p>Knowing 10-15 words in the local language transforms your experience. Locals appreciate the effort enormously.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const featured = WW_DATA.blogs[0];
+        const featuredEl = document.getElementById('blog-featured');
+        if (featuredEl && featured) {
+          featuredEl.innerHTML = `
+            <div class="blog-card-img">
+              <img src="${featured.img}" alt="${featured.title}" loading="lazy" />
+              <div class="blog-card-cat">${featured.category}</div>
+            </div>
+            <div class="blog-card-body">
+              <div class="blog-card-meta">
+                <span>📅 ${featured.date}</span>
+                <span>⏱️ ${featured.readTime}</span>
+                <span>✍️ ${featured.author}</span>
+              </div>
+              <h3>${featured.title}</h3>
+              <p>${featured.excerpt}</p>
+              <a href="#" class="read-more">Read Full Article →</a>
+            </div>
+          `;
+        }
+
+        const list = document.getElementById('blog-posts-list');
+        if (list) {
+          list.innerHTML = WW_DATA.blogs.slice(1).map(b => `
+            <div class="blog-card reveal">
+              <div class="blog-card-img">
+                <img src="${b.img}" alt="${b.title}" loading="lazy" />
+                <div class="blog-card-cat">${b.category}</div>
+              </div>
+              <div class="blog-card-body">
+                <div class="blog-card-meta">
+                  <span>📅 ${b.date}</span>
+                  <span>⏱️ ${b.readTime}</span>
+                </div>
+                <h3>${b.title}</h3>
+                <p>${b.excerpt}</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:1rem;border-top:1px solid var(--gray-light)">
+                  <a href="#" class="read-more">Read More →</a>
+                  <span style="font-size:.8rem;color:var(--text-mid)">✍️ ${b.author}</span>
+                </div>
+              </div>
+            </div>
+          `).join('');
+          list.querySelectorAll('.reveal').forEach(el => setTimeout(() => el.classList.add('visible'), 80));
+        }
+
+        const recent = document.getElementById('recent-posts');
+        if (recent) {
+          recent.innerHTML = WW_DATA.blogs.slice(0, 4).map(b => `
+            <div class="recent-post">
+              <img src="${b.img}" alt="${b.title}" loading="lazy" />
+              <div class="recent-post-info">
+                <h5>${b.title}</h5>
+                <span>${b.date}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      }, 50);
+    });
+  </script>
+</body>
+</html>

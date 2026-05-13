@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destinations – WanderWorld Travels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .dest-search-bar {
+      max-width: 600px; margin: 0 auto 3rem;
+      display: flex; gap: 1rem;
+    }
+    .dest-search-bar input {
+      flex: 1; padding: 0.9rem 1.5rem;
+      border: 2px solid var(--gray-light);
+      border-radius: 99px; font-size: 1rem;
+      background: var(--white); color: var(--text-dark);
+      outline: none; transition: var(--transition);
+    }
+    .dest-search-bar input:focus { border-color: var(--sky); }
+    .dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; }
+    .no-results { text-align: center; padding: 4rem 2rem; color: var(--text-mid); grid-column: 1/-1; }
+    .no-results span { font-size: 4rem; display: block; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="page-hero">
+    <div class="page-hero-content">
+      <h1>Explore <span>Destinations</span></h1>
+      <p>Discover breathtaking places across beaches, mountains, historic cities, and wild adventures.</p>
+      <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Destinations</span></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="dest-search-bar">
+        <input type="text" id="dest-search" placeholder="🔍 Search destinations..." />
+      </div>
+      <div class="filter-tabs" style="justify-content:center;margin-bottom:2.5rem">
+        <button class="filter-tab active" data-cat="all">🌍 All</button>
+        <button class="filter-tab" data-cat="beaches">🏖️ Beaches</button>
+        <button class="filter-tab" data-cat="mountains">⛰️ Mountains</button>
+        <button class="filter-tab" data-cat="historical">🏛️ Historical</button>
+        <button class="filter-tab" data-cat="adventure">🧗 Adventure</button>
+        <button class="filter-tab" data-cat="luxury">💎 Luxury</button>
+      </div>
+      <div class="dest-grid" id="dest-grid"></div>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    function renderDests() {
+      const grid = document.getElementById('dest-grid');
+      if (!grid) return;
+      let filtered = WW_DATA.destinations;
+      if (activeCategory !== 'all') filtered = filtered.filter(d => d.category === activeCategory);
+      if (searchQuery) filtered = filtered.filter(d =>
+        d.name.toLowerCase().includes(searchQuery) ||
+        d.desc.toLowerCase().includes(searchQuery) ||
+        d.tag.toLowerCase().includes(searchQuery)
+      );
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="no-results"><span>🔍</span><h3>No destinations found</h3><p>Try a different search or category.</p></div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(d => `
+        <div class="dest-card reveal">
+          <img src="${d.img}" alt="${d.name}" loading="lazy" />
+          <div class="dest-card-overlay">
+            <div class="dest-card-tag">${d.tag}</div>
+            <h3>${d.name}</h3>
+            <p style="color:rgba(255,255,255,.75);font-size:.82rem;margin-bottom:.5rem">${d.desc.substring(0,80)}...</p>
+            <div class="dest-card-meta">
+              <span class="price">From ${d.price}</span>
+              <span class="rating"><span class="star">★</span>${d.rating} (${d.reviews})</span>
+            </div>
+          </div>
+          <button class="dest-card-wishlist" data-id="${d.id}">♡</button>
+        </div>
+      `).join('');
+      // Re-observe reveals
+      grid.querySelectorAll('.reveal').forEach(el => {
+        setTimeout(() => el.classList.add('visible'), 50);
+      });
+      initWishlistBtns();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        // pre-fill from URL search param
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get('q');
+        if (q) { document.getElementById('dest-search').value = q; searchQuery = q.toLowerCase(); }
+        renderDests();
+        document.getElementById('dest-search').addEventListener('input', e => {
+          searchQuery = e.target.value.toLowerCase();
+          renderDests();
+        });
+        document.querySelectorAll('.filter-tab[data-cat]').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.filter-tab[data-cat]').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeCategory = tab.dataset.cat;
+            renderDests();
+          });
+        });
+      }, 50);
+    });
+  </script>
+</body>
+</html>
